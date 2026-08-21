@@ -38,7 +38,10 @@
     <div class="field"><label>COVER IMAGE URL (optional)</label><input id="t-image" placeholder="https://..."></div>
     <div class="field"><label>LINK (SoundCloud / Bandcamp / etc)</label><input id="t-link" placeholder="https://soundcloud.com/..."></div>
     <div class="field"><label>BUTTON TEXT</label><input id="t-label" placeholder="LISTEN ON SOUNDCLOUD" value="LISTEN ON SOUNDCLOUD"></div>
-    <div class="btn btn-primary" onclick="addTrack()">ADD TRACK</div>
+    <div class="row">
+      <div class="btn btn-primary" id="t-submit-btn" onclick="submitTrack()">ADD TRACK</div>
+      <div class="btn btn-small" id="t-cancel-btn" onclick="cancelTrackEdit()" style="display:none;border:1.5px solid var(--gray);color:var(--gray)">CANCEL</div>
+    </div>
 
     <h2 style="color:var(--green);margin-top:2.5rem">EXISTING TRACKS</h2>
     <div id="tracks-admin-list"></div>
@@ -52,7 +55,10 @@
     <div class="field"><label>DESCRIPTION (optional)</label><textarea id="n-desc"></textarea></div>
     <div class="field"><label>LINK (optional)</label><input id="n-link" placeholder="https://..."></div>
     <div class="field"><label>BUTTON TEXT</label><input id="n-label" value="LISTEN / READ"></div>
-    <div class="btn btn-primary" onclick="addNews()">ADD POST</div>
+    <div class="row">
+      <div class="btn btn-primary" id="n-submit-btn" onclick="submitNews()">ADD POST</div>
+      <div class="btn btn-small" id="n-cancel-btn" onclick="cancelNewsEdit()" style="display:none;border:1.5px solid var(--gray);color:var(--gray)">CANCEL</div>
+    </div>
 
     <h2 style="color:var(--green);margin-top:2.5rem">EXISTING POSTS</h2>
     <div id="news-admin-list"></div>
@@ -88,86 +94,148 @@ function switchTab(name){
 
 function esc(s){ const d=document.createElement('div'); d.innerText = s || ''; return d.innerHTML; }
 
-async function addTrack(){
+let editingTrackId = null;
+
+async function submitTrack(){
   const title = document.getElementById('t-title').value.trim();
   const link = document.getElementById('t-link').value.trim();
   if(!title || !link){ alert('Title and link are required.'); return; }
-  const { error } = await sb.from('tracks').insert({
+  const payload = {
     title,
     subtitle: document.getElementById('t-subtitle').value.trim() || null,
     image_url: document.getElementById('t-image').value.trim() || null,
     link_url: link,
     link_label: document.getElementById('t-label').value.trim() || 'LISTEN'
-  });
+  };
+  let error;
+  if(editingTrackId){
+    ({ error } = await sb.from('tracks').update(payload).eq('id', editingTrackId));
+  } else {
+    ({ error } = await sb.from('tracks').insert(payload));
+  }
   if(error){ alert('Error: ' + error.message); return; }
+  cancelTrackEdit();
+  loadTracksAdmin();
+}
+
+function editTrack(t){
+  editingTrackId = t.id;
+  document.getElementById('t-title').value = t.title || '';
+  document.getElementById('t-subtitle').value = t.subtitle || '';
+  document.getElementById('t-image').value = t.image_url || '';
+  document.getElementById('t-link').value = t.link_url || '';
+  document.getElementById('t-label').value = t.link_label || 'LISTEN ON SOUNDCLOUD';
+  document.getElementById('t-submit-btn').innerText = 'SAVE CHANGES';
+  document.getElementById('t-cancel-btn').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function cancelTrackEdit(){
+  editingTrackId = null;
   document.getElementById('t-title').value='';
   document.getElementById('t-subtitle').value='';
   document.getElementById('t-image').value='';
   document.getElementById('t-link').value='';
   document.getElementById('t-label').value='LISTEN ON SOUNDCLOUD';
-  loadTracksAdmin();
+  document.getElementById('t-submit-btn').innerText = 'ADD TRACK';
+  document.getElementById('t-cancel-btn').style.display = 'none';
 }
 
 async function deleteTrack(id){
   if(!confirm('Delete this track?')) return;
   const { error } = await sb.from('tracks').delete().eq('id', id);
   if(error){ alert('Error: ' + error.message); return; }
+  if(editingTrackId === id) cancelTrackEdit();
   loadTracksAdmin();
 }
 
+let allTracks = [];
 async function loadTracksAdmin(){
   const box = document.getElementById('tracks-admin-list');
   const { data, error } = await sb.from('tracks').select('*').order('created_at',{ascending:false});
   if(error){ box.innerHTML = 'Error loading tracks.'; return; }
+  allTracks = data;
   if(!data.length){ box.innerHTML = '<div class="empty">No tracks yet.</div>'; return; }
-  box.innerHTML = data.map(t => `
+  box.innerHTML = data.map((t,i) => `
     <div class="admin-card">
       <strong>${esc(t.title)}</strong><br>
       <span style="color:var(--gray);font-size:.85rem">${esc(t.link_url)}</span>
       <div class="row" style="margin-top:.8rem">
+        <div class="btn btn-small" style="border:1.5px solid var(--cyan);color:var(--cyan)" onclick="editTrack(allTracks[${i}])">EDIT</div>
         <div class="btn btn-danger btn-small" onclick="deleteTrack('${t.id}')">DELETE</div>
       </div>
     </div>
   `).join('');
 }
 
-async function addNews(){
+let editingNewsId = null;
+
+async function submitNews(){
   const title = document.getElementById('n-title').value.trim();
   const date = document.getElementById('n-date').value;
   if(!title || !date){ alert('Date and title are required.'); return; }
-  const { error } = await sb.from('news').insert({
+  const payload = {
     post_date: date,
     title,
     description: document.getElementById('n-desc').value.trim() || null,
     link_url: document.getElementById('n-link').value.trim() || null,
     link_label: document.getElementById('n-label').value.trim() || 'LISTEN / READ'
-  });
+  };
+  let error;
+  if(editingNewsId){
+    ({ error } = await sb.from('news').update(payload).eq('id', editingNewsId));
+  } else {
+    ({ error } = await sb.from('news').insert(payload));
+  }
   if(error){ alert('Error: ' + error.message); return; }
+  cancelNewsEdit();
+  loadNewsAdmin();
+}
+
+function editNews(n){
+  editingNewsId = n.id;
+  document.getElementById('n-date').value = n.post_date || '';
+  document.getElementById('n-title').value = n.title || '';
+  document.getElementById('n-desc').value = n.description || '';
+  document.getElementById('n-link').value = n.link_url || '';
+  document.getElementById('n-label').value = n.link_label || 'LISTEN / READ';
+  document.getElementById('n-submit-btn').innerText = 'SAVE CHANGES';
+  document.getElementById('n-cancel-btn').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function cancelNewsEdit(){
+  editingNewsId = null;
   document.getElementById('n-title').value='';
   document.getElementById('n-date').value='';
   document.getElementById('n-desc').value='';
   document.getElementById('n-link').value='';
   document.getElementById('n-label').value='LISTEN / READ';
-  loadNewsAdmin();
+  document.getElementById('n-submit-btn').innerText = 'ADD POST';
+  document.getElementById('n-cancel-btn').style.display = 'none';
 }
 
 async function deleteNews(id){
   if(!confirm('Delete this post?')) return;
   const { error } = await sb.from('news').delete().eq('id', id);
   if(error){ alert('Error: ' + error.message); return; }
+  if(editingNewsId === id) cancelNewsEdit();
   loadNewsAdmin();
 }
 
+let allNews = [];
 async function loadNewsAdmin(){
   const box = document.getElementById('news-admin-list');
   const { data, error } = await sb.from('news').select('*').order('post_date',{ascending:false});
   if(error){ box.innerHTML = 'Error loading news.'; return; }
+  allNews = data;
   if(!data.length){ box.innerHTML = '<div class="empty">No posts yet.</div>'; return; }
-  box.innerHTML = data.map(n => `
+  box.innerHTML = data.map((n,i) => `
     <div class="admin-card">
       <span style="color:var(--cyan);font-size:.8rem">${esc(n.post_date)}</span><br>
       <strong>${esc(n.title)}</strong>
       <div class="row" style="margin-top:.8rem">
+        <div class="btn btn-small" style="border:1.5px solid var(--cyan);color:var(--cyan)" onclick="editNews(allNews[${i}])">EDIT</div>
         <div class="btn btn-danger btn-small" onclick="deleteNews('${n.id}')">DELETE</div>
       </div>
     </div>

@@ -23,6 +23,15 @@
     AUSTRALIA
   </div>
   <div class="pill" style="margin-top:2rem">DEATHCORE · METALCORE · 2026</div>
+
+  <div class="crack-btn" id="crackBtn" onclick="crackAndEnter()">
+    <span class="crack-label">↓ CLICK HERE ↓</span>
+    <div class="shard sh1"></div>
+    <div class="shard sh2"></div>
+    <div class="shard sh3"></div>
+    <div class="shard sh4"></div>
+    <div class="shard sh5"></div>
+  </div>
 </div>
 
 <main id="main">
@@ -81,6 +90,16 @@ function enterSite(){
   sessionStorage.setItem('tlb_entered','1');
 }
 if(sessionStorage.getItem('tlb_entered')==='1'){ enterSite(); }
+
+function crackAndEnter(){
+  const btn = document.getElementById('crackBtn');
+  if(btn.classList.contains('cracking')) return;
+  btn.classList.add('cracking');
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{ btn.classList.add('falling'); });
+  });
+  setTimeout(enterSite, 750);
+}
 
 document.getElementById('main-soundcloud').href = MAIN_SOUNDCLOUD_URL;
 
