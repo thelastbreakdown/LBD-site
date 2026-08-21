@@ -10,14 +10,18 @@
 </head>
 <body>
 <div class="noise-bg"></div>
+<div class="eye-field" id="eye-field"></div>
 
 <div id="gate">
-  <div class="logo-glitch" data-text="THE LAST BREAKDOWN">THE LAST<br>BREAKDOWN</div>
+  <img src="thorn-logo.png" alt="THE LAST BREAKDOWN" class="hero-logo-img">
   <div class="region-btn" onclick="enterSite()">
     <img class="flag" src="iran-flag.png" alt="Iran" width="34" height="24" style="border-radius:3px;object-fit:cover">
     IRAN
   </div>
-  <div class="region-btn" onclick="enterSite()"><span class="flag">🇦🇺</span> AUSTRALIA</div>
+  <div class="region-btn" onclick="enterSite()">
+    <img class="flag" src="australia-flag.svg" alt="Australia" width="34" height="24" style="border-radius:3px;object-fit:cover">
+    AUSTRALIA
+  </div>
   <div class="pill" style="margin-top:2rem">DEATHCORE · METALCORE · 2026</div>
 </div>
 
@@ -40,6 +44,7 @@
 
   <section id="news">
     <div class="section-head">
+      <img src="thorn-logo.png" alt="The Last Breakdown" class="thorn-deco thorn-deco-1">
       <div class="eyebrow">LATEST</div>
       <h2>NEWS &amp; <span class="glow">RELEASES</span></h2>
     </div>
@@ -48,6 +53,7 @@
 
   <section id="connect">
     <div class="section-head">
+      <img src="thorn-logo.png" alt="The Last Breakdown" class="thorn-deco thorn-deco-2">
       <div class="eyebrow">CONNECT WITH US</div>
       <h2>FOLLOW THE <span class="glow">BREAKDOWN</span></h2>
     </div>
@@ -138,6 +144,29 @@ async function loadNews(){
 
 loadTracks();
 loadNews();
+
+(function scatterEyes(){
+  const field = document.getElementById('eye-field');
+  const spots = [
+    {top:'8%', left:'6%', size:36, dur:22, delay:0},
+    {top:'14%', left:'82%', size:26, dur:26, delay:2},
+    {top:'27%', left:'46%', size:44, dur:30, delay:1},
+    {top:'38%', left:'12%', size:22, dur:20, delay:4},
+    {top:'45%', left:'88%', size:32, dur:24, delay:3},
+    {top:'58%', left:'30%', size:28, dur:28, delay:0.5},
+    {top:'66%', left:'70%', size:40, dur:23, delay:5},
+    {top:'78%', left:'18%', size:24, dur:25, delay:2.5},
+    {top:'86%', left:'60%', size:34, dur:27, delay:1.5},
+    {top:'94%', left:'40%', size:20, dur:21, delay:3.5}
+  ];
+  field.innerHTML = spots.map(s => `
+    <img src="eye-logo.png" class="eye-icon" style="
+      top:${s.top}; left:${s.left}; width:${s.size}px;
+      animation-duration:${s.dur}s, ${s.dur * 1.4}s;
+      animation-delay:${s.delay}s, ${s.delay}s;
+    ">
+  `).join('');
+})();
 </script>
 </body>
 </html>
