@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TLB Admin</title>
+<link rel="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="noise-bg"></div>
+
+<div id="login-screen" class="admin-wrap">
+  <h1 class="title" style="font-size:2rem">ADMIN</h1>
+  <div class="field">
+    <label>PASSWORD</label>
+    <input type="password" id="pw" onkeydown="if(event.key==='Enter')tryLogin()">
+  </div>
+  <div class="btn btn-primary" onclick="tryLogin()">ENTER</div>
+  <div id="login-error" style="color:#ff4d4d;margin-top:1rem;display:none">Wrong password.</div>
+</div>
+
+<div id="panel" class="admin-wrap" style="display:none">
+  <h1 class="title" style="font-size:2rem;margin-bottom:2rem">ADMIN PANEL</h1>
+
+  <div class="tab-bar">
+    <div class="tab active" id="tab-tracks" onclick="switchTab('tracks')">MUSIC</div>
+    <div class="tab" id="tab-news" onclick="switchTab('news')">NEWS</div>
+  </div>
+
+  <!-- TRACKS TAB -->
+  <div id="panel-tracks">
+    <h2 style="color:var(--green)">ADD NEW TRACK</h2>
+    <div class="field"><label>TITLE</label><input id="t-title" placeholder="Song name"></div>
+    <div class="field"><label>SUBTITLE / DESCRIPTION (optional)</label><textarea id="t-subtitle" placeholder="Short line under the title"></textarea></div>
+    <div class="field"><label>COVER IMAGE URL (optional)</label><input id="t-image" placeholder="https://..."></div>
+    <div class="field"><label>LINK (SoundCloud / Bandcamp / etc)</label><input id="t-link" placeholder="https://soundcloud.com/..."></div>
+    <div class="field"><label>BUTTON TEXT</label><input id="t-label" placeholder="LISTEN ON SOUNDCLOUD" value="LISTEN ON SOUNDCLOUD"></div>
+    <div class="btn btn-primary" onclick="addTrack()">ADD TRACK</div>
+
+    <h2 style="color:var(--green);margin-top:2.5rem">EXISTING TRACKS</h2>
+    <div id="tracks-admin-list"></div>
+  </div>
+
+  <!-- NEWS TAB -->
+  <div id="panel-news" style="display:none">
+    <h2 style="color:var(--green)">ADD NEWS POST</h2>
+    <div class="field"><label>DATE</label><input type="date" id="n-date"></div>
+    <div class="field"><label>TITLE</label><input id="n-title" placeholder="Headline"></div>
+    <div class="field"><label>DESCRIPTION (optional)</label><textarea id="n-desc"></textarea></div>
+    <div class="field"><label>LINK (optional)</label><input id="n-link" placeholder="https://..."></div>
+    <div class="field"><label>BUTTON TEXT</label><input id="n-label" value="LISTEN / READ"></div>
+    <div class="btn btn-primary" onclick="addNews()">ADD POST</div>
+
+    <h2 style="color:var(--green);margin-top:2.5rem">EXISTING POSTS</h2>
+    <div id="news-admin-list"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+function tryLogin(){
+  const val = document.getElementById('pw').value;
+  if(val === ADMIN_PASSWORD){
+    sessionStorage.setItem('tlb_admin','1');
+    showPanel();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+}
+function showPanel(){
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('panel').style.display = 'block';
+  loadTracksAdmin();
+  loadNewsAdmin();
+}
+if(sessionStorage.getItem('tlb_admin')==='1'){ showPanel(); }
+
+function switchTab(name){
+  document.getElementById('panel-tracks').style.display = name==='tracks' ? 'block':'none';
+  document.getElementById('panel-news').style.display = name==='news' ? 'block':'none';
+  document.getElementById('tab-tracks').classList.toggle('active', name==='tracks');
+  document.getElementById('tab-news').classList.toggle('active', name==='news');
+}
+
+function esc(s){ const d=document.createElement('div'); d.innerText = s || ''; return d.innerHTML; }
+
+async function addTrack(){
+  const title = document.getElementById('t-title').value.trim();
+  const link = document.getElementById('t-link').value.trim();
+  if(!title || !link){ alert('Title and link are required.'); return; }
+  const { error } = await sb.from('tracks').insert({
+    title,
+    subtitle: document.getElementById('t-subtitle').value.trim() || null,
+    image_url: document.getElementById('t-image').value.trim() || null,
+    link_url: link,
+    link_label: document.getElementById('t-label').value.trim() || 'LISTEN'
+  });
+  if(error){ alert('Error: ' + error.message); return; }
+  document.getElementById('t-title').value='';
+  document.getElementById('t-subtitle').value='';
+  document.getElementById('t-image').value='';
+  document.getElementById('t-link').value='';
+  document.getElementById('t-label').value='LISTEN ON SOUNDCLOUD';
+  loadTracksAdmin();
+}
+
+async function deleteTrack(id){
+  if(!confirm('Delete this track?')) return;
+  const { error } = await sb.from('tracks').delete().eq('id', id);
+  if(error){ alert('Error: ' + error.message); return; }
+  loadTracksAdmin();
+}
+
+async function loadTracksAdmin(){
+  const box = document.getElementById('tracks-admin-list');
+  const { data, error } = await sb.from('tracks').select('*').order('created_at',{ascending:false});
+  if(error){ box.innerHTML = 'Error loading tracks.'; return; }
+  if(!data.length){ box.innerHTML = '<div class="empty">No tracks yet.</div>'; return; }
+  box.innerHTML = data.map(t => `
+    <div class="admin-card">
+      <strong>${esc(t.title)}</strong><br>
+      <span style="color:var(--gray);font-size:.85rem">${esc(t.link_url)}</span>
+      <div class="row" style="margin-top:.8rem">
+        <div class="btn btn-danger btn-small" onclick="deleteTrack('${t.id}')">DELETE</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function addNews(){
+  const title = document.getElementById('n-title').value.trim();
+  const date = document.getElementById('n-date').value;
+  if(!title || !date){ alert('Date and title are required.'); return; }
+  const { error } = await sb.from('news').insert({
+    post_date: date,
+    title,
+    description: document.getElementById('n-desc').value.trim() || null,
+    link_url: document.getElementById('n-link').value.trim() || null,
+    link_label: document.getElementById('n-label').value.trim() || 'LISTEN / READ'
+  });
+  if(error){ alert('Error: ' + error.message); return; }
+  document.getElementById('n-title').value='';
+  document.getElementById('n-date').value='';
+  document.getElementById('n-desc').value='';
+  document.getElementById('n-link').value='';
+  document.getElementById('n-label').value='LISTEN / READ';
+  loadNewsAdmin();
+}
+
+async function deleteNews(id){
+  if(!confirm('Delete this post?')) return;
+  const { error } = await sb.from('news').delete().eq('id', id);
+  if(error){ alert('Error: ' + error.message); return; }
+  loadNewsAdmin();
+}
+
+async function loadNewsAdmin(){
+  const box = document.getElementById('news-admin-list');
+  const { data, error } = await sb.from('news').select('*').order('post_date',{ascending:false});
+  if(error){ box.innerHTML = 'Error loading news.'; return; }
+  if(!data.length){ box.innerHTML = '<div class="empty">No posts yet.</div>'; return; }
+  box.innerHTML = data.map(n => `
+    <div class="admin-card">
+      <span style="color:var(--cyan);font-size:.8rem">${esc(n.post_date)}</span><br>
+      <strong>${esc(n.title)}</strong>
+      <div class="row" style="margin-top:.8rem">
+        <div class="btn btn-danger btn-small" onclick="deleteNews('${n.id}')">DELETE</div>
+      </div>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
