@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE LAST BREAKDOWN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="noise-bg"></div>
+<div class="eye-field" id="eye-field"></div>
+
+<div id="gate">
+  <img src="thorn-logo.png" alt="THE LAST BREAKDOWN" class="hero-logo-img">
+  <div class="region-btn" onclick="enterSite()">
+    <img class="flag" src="iran-flag.png" alt="Iran" width="34" height="24" style="border-radius:3px;object-fit:cover">
+    IRAN
+  </div>
+  <div class="region-btn" onclick="enterSite()">
+    <img class="flag" src="australia-flag.svg" alt="Australia" width="34" height="24" style="border-radius:3px;object-fit:cover">
+    AUSTRALIA
+  </div>
+  <div class="pill" style="margin-top:2rem">DEATHCORE · METALCORE · 2026</div>
+</div>
+
+<main id="main">
+  <section class="hero">
+    <div class="pill">METALCORE · 2026</div>
+    <h1 class="title">THE LAST<br><span class="accent">BREAKDOWN</span></h1>
+    <div class="subtitle">WE ARE THE FINAL BREAKDOWN</div>
+    <a href="#tracks" class="btn btn-primary">ENTER THE PIT</a>
+    <a id="main-soundcloud" href="#" target="_blank" class="btn btn-secondary">LISTEN ON SOUNDCLOUD</a>
+  </section>
+
+  <section id="tracks">
+    <div class="section-head">
+      <div class="eyebrow">LATEST</div>
+      <h2>MUSIC &amp; <span class="glow">LINKS</span></h2>
+    </div>
+    <div id="tracks-list"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section id="news">
+    <div class="section-head">
+      <img src="thorn-logo.png" alt="The Last Breakdown" class="thorn-deco thorn-deco-1">
+      <div class="eyebrow">LATEST</div>
+      <h2>NEWS &amp; <span class="glow">RELEASES</span></h2>
+    </div>
+    <div id="news-list"><div class="empty">Loading…</div></div>
+  </section>
+
+  <section id="connect">
+    <div class="section-head">
+      <img src="thorn-logo.png" alt="The Last Breakdown" class="thorn-deco thorn-deco-2">
+      <div class="eyebrow">CONNECT WITH US</div>
+      <h2>FOLLOW THE <span class="glow">BREAKDOWN</span></h2>
+    </div>
+    <div class="social-grid" id="social-grid"></div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-band">THE LAST BREAKDOWN</div>
+      <div class="footer-copy">© 2026 — ALL RIGHTS RESERVED</div>
+      <h3 class="footer-big">BREAK THE<br><span class="glow">SILENCE</span></h3>
+      <div class="footer-divider"></div>
+      <div class="footer-tagline">Crushing riffs · Heavy breakdowns · Pure energy</div>
+      <div style="margin-top:2rem"><a href="/admin.html" style="color:var(--border);font-size:.8rem">·</a></div>
+    </div>
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+function enterSite(){
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('main').classList.add('show');
+  sessionStorage.setItem('tlb_entered','1');
+}
+if(sessionStorage.getItem('tlb_entered')==='1'){ enterSite(); }
+
+document.getElementById('main-soundcloud').href = MAIN_SOUNDCLOUD_URL;
+
+function esc(s){
+  const d=document.createElement('div'); d.innerText = s || ''; return d.innerHTML;
+}
+
+const SOCIAL_ICONS = {
+  instagram: '<path d="M12 2c2.7 0 3.06.01 4.12.06 1.06.05 1.79.22 2.43.47.66.26 1.21.6 1.76 1.15.55.55.89 1.1 1.15 1.76.25.64.42 1.37.47 2.43.05 1.06.06 1.42.06 4.13s-.01 3.06-.06 4.12c-.05 1.06-.22 1.79-.47 2.43a4.9 4.9 0 0 1-1.15 1.76 4.9 4.9 0 0 1-1.76 1.15c-.64.25-1.37.42-2.43.47-1.06.05-1.42.06-4.12.06s-3.06-.01-4.13-.06c-1.06-.05-1.79-.22-2.43-.47a4.9 4.9 0 0 1-1.76-1.15 4.9 4.9 0 0 1-1.15-1.76c-.25-.64-.42-1.37-.47-2.43C2.01 15.06 2 14.7 2 12s.01-3.06.06-4.12c.05-1.06.22-1.79.47-2.43.26-.66.6-1.21 1.15-1.76A4.9 4.9 0 0 1 5.44 2.53c.64-.25 1.37-.42 2.43-.47C8.94 2.01 9.3 2 12 2zm0 3.9A6.1 6.1 0 1 0 12 18.1 6.1 6.1 0 0 0 12 5.9zm0 10.06A3.96 3.96 0 1 1 12 8a3.96 3.96 0 0 1 0 7.96zm6.34-10.3a1.42 1.42 0 1 1-2.85 0 1.42 1.42 0 0 1 2.85 0z"/>',
+  x: '<path d="M18.9 2h3.3l-7.2 8.2L23.4 22h-6.6l-5.2-6.8L5.7 22H2.4l7.7-8.8L1.6 2h6.8l4.7 6.2L18.9 2zM17.7 20h1.8L7.4 3.9H5.5L17.7 20z"/>',
+  youtube: '<path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.5V8.5L15.8 12l-6.2 3.5z"/>',
+  soundcloud: '<path d="M8.6 10.4c-.2 0-.3.1-.3.3v6.4c0 .2.1.3.3.3.2 0 .3-.1.3-.3v-6.4c0-.2-.1-.3-.3-.3zm-2 1.3c-.2 0-.3.1-.3.3v4.9c0 .2.1.3.3.3.1 0 .3-.1.3-.3v-4.9c0-.2-.2-.3-.3-.3zm4-2c-.2 0-.3.1-.3.3v6.9c0 .2.1.3.3.3s.3-.1.3-.3V10c0-.2-.1-.3-.3-.3zm2.1-.7c-.2 0-.4.2-.4.4v7.6c0 .2.2.4.4.4.2 0 .4-.2.4-.4V9.4c0-.2-.2-.4-.4-.4zm2.2-1c-.2 0-.4.2-.4.4v8.6c0 .2.2.4.4.4.2 0 .4-.2.4-.4V8.4c0-.2-.2-.4-.4-.4zm4.6 3.3a3 3 0 0 0-1.2.25 4.2 4.2 0 0 0-4-3 4.2 4.2 0 0 0-2.1.57v8.28h7.3a2.6 2.6 0 0 0 0-5.2v.1z"/>',
+  bandcamp: '<path d="M2 17.5 8.6 6.5H22l-6.6 11H2z"/>',
+  telegram: '<path d="M21.9 3.7 2.6 11.2c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.8c.2.6.4.9.9.9.4 0 .6-.2.9-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3-14c.3-1.3-.5-1.9-1.5-1.3zM8.8 14.6l9-5.6c.4-.3.8-.1.5.2l-7.4 6.7-.3 3.1-1.3-4.4z"/>'
+};
+function socialLabel(k){
+  return {instagram:'Instagram',x:'X',youtube:'YouTube',soundcloud:'SoundCloud',bandcamp:'Bandcamp',telegram:'Telegram'}[k] || k;
+}
+(function renderSocials(){
+  const box = document.getElementById('social-grid');
+  const cards = Object.entries(SOCIAL_LINKS)
+    .filter(([,url]) => url && url.trim())
+    .map(([key,url]) => `
+      <a class="social-card" href="${esc(url)}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24">${SOCIAL_ICONS[key] || ''}</svg>
+        <span>${socialLabel(key)}</span>
+      </a>
+    `).join('');
+  box.innerHTML = cards || '<div class="empty">No links added yet.</div>';
+})();
+
+async function loadTracks(){
+  const box = document.getElementById('tracks-list');
+  const { data, error } = await sb.from('tracks').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
+  if(error){ box.innerHTML = '<div class="empty">Could not load tracks.</div>'; console.error(error); return; }
+  if(!data || data.length===0){ box.innerHTML = '<div class="empty">No tracks yet — check back soon.</div>'; return; }
+  box.innerHTML = data.map(t => `
+    <div class="card">
+      ${t.image_url ? `<img src="${esc(t.image_url)}" alt="${esc(t.title)}">` : ''}
+      <h3>${esc(t.title)}</h3>
+      ${t.subtitle ? `<p>${esc(t.subtitle)}</p>` : ''}
+      <a class="track-btn" href="${esc(t.link_url)}" target="_blank" rel="noopener">${esc(t.link_label || 'LISTEN')}</a>
+    </div>
+  `).join('');
+}
+
+async function loadNews(){
+  const box = document.getElementById('news-list');
+  const { data, error } = await sb.from('news').select('*').order('post_date',{ascending:false});
+  if(error){ box.innerHTML = '<div class="empty">Could not load news.</div>'; console.error(error); return; }
+  if(!data || data.length===0){ box.innerHTML = '<div class="empty">No news posted yet.</div>'; return; }
+  box.innerHTML = data.map(n => `
+    <div class="card">
+      <span class="date">${new Date(n.post_date).toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'}).toUpperCase()}</span>
+      <h3>${esc(n.title)}</h3>
+      ${n.description ? `<p>${esc(n.description)}</p>` : ''}
+      ${n.link_url ? `<a class="link-btn" href="${esc(n.link_url)}" target="_blank" rel="noopener">${esc(n.link_label || 'READ MORE')} →</a>` : ''}
+    </div>
+  `).join('');
+}
+
+loadTracks();
+loadNews();
+
+(function scatterEyes(){
+  const field = document.getElementById('eye-field');
+  const spots = [
+    {top:'8%', left:'6%', size:36, dur:22, delay:0},
+    {top:'14%', left:'82%', size:26, dur:26, delay:2},
+    {top:'27%', left:'46%', size:44, dur:30, delay:1},
+    {top:'38%', left:'12%', size:22, dur:20, delay:4},
+    {top:'45%', left:'88%', size:32, dur:24, delay:3},
+    {top:'58%', left:'30%', size:28, dur:28, delay:0.5},
+    {top:'66%', left:'70%', size:40, dur:23, delay:5},
+    {top:'78%', left:'18%', size:24, dur:25, delay:2.5},
+    {top:'86%', left:'60%', size:34, dur:27, delay:1.5},
+    {top:'94%', left:'40%', size:20, dur:21, delay:3.5}
+  ];
+  field.innerHTML = spots.map(s => `
+    <img src="eye-logo.png" class="eye-icon" style="
+      top:${s.top}; left:${s.left}; width:${s.size}px;
+      animation-duration:${s.dur}s, ${s.dur * 1.4}s;
+      animation-delay:${s.delay}s, ${s.delay}s;
+    ">
+  `).join('');
+})();
+</script>
+</body>
+</html>
