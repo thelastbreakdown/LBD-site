@@ -14,17 +14,15 @@
 
 <div id="gate">
   <img src="thorn-logo.png" alt="THE LAST BREAKDOWN" class="hero-logo-img">
-  <div class="region-btn" onclick="enterSite()">
+  <div class="region-btn" onclick="selectRegion(this)">
     <img class="flag" src="iran-flag.png" alt="Iran" width="34" height="24" style="border-radius:3px;object-fit:cover">
     IRAN
   </div>
-  <div class="region-btn" onclick="enterSite()">
+  <div class="region-btn" onclick="selectRegion(this)">
     <img class="flag" src="australia-flag.svg" alt="Australia" width="34" height="24" style="border-radius:3px;object-fit:cover">
     AUSTRALIA
   </div>
-  <div class="pill" style="margin-top:2rem">DEATHCORE · METALCORE · 2026</div>
-
-  <div class="crack-btn" id="crackBtn" onclick="crackAndEnter()">
+  <div class="crack-btn" id="crackBtn" onclick="crackAndEnter()" style="margin-top:2.2rem">
     <span class="crack-label">↓ CLICK HERE ↓</span>
     <div class="shard sh1"></div>
     <div class="shard sh2"></div>
@@ -36,7 +34,7 @@
 
 <main id="main">
   <section class="hero">
-    <div class="pill">METALCORE · 2026</div>
+    <div class="pill">DEATHCORE · METALCORE · 2026</div>
     <h1 class="title">THE LAST<br><span class="accent">BREAKDOWN</span></h1>
     <div class="subtitle">WE ARE THE FINAL BREAKDOWN</div>
     <a href="#tracks" class="btn btn-primary">ENTER THE PIT</a>
@@ -90,6 +88,11 @@ function enterSite(){
   sessionStorage.setItem('tlb_entered','1');
 }
 if(sessionStorage.getItem('tlb_entered')==='1'){ enterSite(); }
+
+function selectRegion(el){
+  document.querySelectorAll('.region-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
 
 function crackAndEnter(){
   const btn = document.getElementById('crackBtn');

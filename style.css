@@ -128,6 +128,10 @@ a{color:inherit;text-decoration:none}
   cursor:pointer;
 }
 .region-btn .flag{font-size:1.4rem}
+.region-btn.selected{
+  border-color:var(--green);
+  box-shadow:0 0 22px rgba(57,255,106,.35) inset, 0 0 18px rgba(57,255,106,.25);
+}
 .gate-tagline{
   margin-top:3rem;
   font-weight:700;
