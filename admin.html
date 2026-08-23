@@ -111,7 +111,8 @@ async function submitTrack(){
   if(editingTrackId){
     ({ error } = await sb.from('tracks').update(payload).eq('id', editingTrackId));
   } else {
-    ({ error } = await sb.from('tracks').insert(payload));
+    const maxOrder = allTracks.reduce((m,t) => Math.max(m, t.sort_order ?? 0), 0);
+    ({ error } = await sb.from('tracks').insert({...payload, sort_order: maxOrder + 1}));
   }
   if(error){ alert('Error: ' + error.message); return; }
   cancelTrackEdit();
@@ -152,8 +153,19 @@ async function deleteTrack(id){
 let allTracks = [];
 async function loadTracksAdmin(){
   const box = document.getElementById('tracks-admin-list');
-  const { data, error } = await sb.from('tracks').select('*').order('created_at',{ascending:false});
+  const { data, error } = await sb.from('tracks').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
   if(error){ box.innerHTML = 'Error loading tracks.'; return; }
+
+  // Normalize sort_order to unique sequential values (handles legacy rows that all share sort_order 0)
+  const fixups = [];
+  data.forEach((t,i) => {
+    if(t.sort_order !== i){
+      t.sort_order = i;
+      fixups.push(sb.from('tracks').update({ sort_order: i }).eq('id', t.id));
+    }
+  });
+  if(fixups.length) await Promise.all(fixups);
+
   allTracks = data;
   if(!data.length){ box.innerHTML = '<div class="empty">No tracks yet.</div>'; return; }
   box.innerHTML = data.map((t,i) => `
@@ -161,11 +173,26 @@ async function loadTracksAdmin(){
       <strong>${esc(t.title)}</strong><br>
       <span style="color:var(--gray);font-size:.85rem">${esc(t.link_url)}</span>
       <div class="row" style="margin-top:.8rem">
+        <div class="btn btn-small" style="border:1.5px solid var(--gray);color:${i===0?'var(--border)':'var(--gray)'};flex:0 0 3rem" onclick="${i===0?'':`moveTrack(${i},-1)`}">▲</div>
+        <div class="btn btn-small" style="border:1.5px solid var(--gray);color:${i===data.length-1?'var(--border)':'var(--gray)'};flex:0 0 3rem" onclick="${i===data.length-1?'':`moveTrack(${i},1)`}">▼</div>
         <div class="btn btn-small" style="border:1.5px solid var(--cyan);color:var(--cyan)" onclick="editTrack(allTracks[${i}])">EDIT</div>
         <div class="btn btn-danger btn-small" onclick="deleteTrack('${t.id}')">DELETE</div>
       </div>
     </div>
   `).join('');
+}
+
+async function moveTrack(index, direction){
+  const a = allTracks[index];
+  const b = allTracks[index + direction];
+  if(!a || !b) return;
+  const aOrder = a.sort_order ?? 0;
+  const bOrder = b.sort_order ?? 0;
+  await Promise.all([
+    sb.from('tracks').update({ sort_order: bOrder }).eq('id', a.id),
+    sb.from('tracks').update({ sort_order: aOrder }).eq('id', b.id)
+  ]);
+  loadTracksAdmin();
 }
 
 let editingNewsId = null;
