@@ -283,6 +283,31 @@ footer a{color:var(--green)}
 
 .empty{color:var(--gray);text-align:center;padding:2rem 0}
 
+/* ---- "more tracks" sweep reveal ---- */
+.more-btn{
+  max-width:420px;
+  border-color:var(--green);
+  color:var(--green);
+  letter-spacing:.1em;
+}
+#tracks-more{
+  overflow:hidden;
+}
+.sweep-card{
+  clip-path:inset(0 100% 0 0);
+  transform:translateX(-16px);
+  opacity:0;
+  transition:clip-path .55s cubic-bezier(.2,.8,.2,1), transform .55s cubic-bezier(.2,.8,.2,1), opacity .4s ease;
+}
+.sweep-card.sweep-in{
+  clip-path:inset(0 0% 0 0);
+  transform:translateX(0);
+  opacity:1;
+}
+@media (prefers-reduced-motion: reduce){
+  .sweep-card{ transition:none; clip-path:none; transform:none; opacity:1; }
+}
+
 /* ---- social grid ---- */
 .social-grid{
   display:grid;grid-template-columns:1fr 1fr;gap:1rem;

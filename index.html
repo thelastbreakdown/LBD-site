@@ -139,14 +139,40 @@ async function loadTracks(){
   const { data, error } = await sb.from('tracks').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
   if(error){ box.innerHTML = '<div class="empty">Could not load tracks.</div>'; console.error(error); return; }
   if(!data || data.length===0){ box.innerHTML = '<div class="empty">No tracks yet — check back soon.</div>'; return; }
-  box.innerHTML = data.map(t => `
+
+  const cardHtml = t => `
     <div class="card">
       ${t.image_url ? `<img src="${esc(t.image_url)}" alt="${esc(t.title)}">` : ''}
       <h3>${esc(t.title)}</h3>
       ${t.subtitle ? `<p>${esc(t.subtitle)}</p>` : ''}
       <a class="track-btn" href="${esc(t.link_url)}" target="_blank" rel="noopener">${esc(t.link_label || 'LISTEN')}</a>
     </div>
-  `).join('');
+  `;
+
+  const visible = data.slice(0, 3);
+  const rest = data.slice(3);
+
+  box.innerHTML = visible.map(cardHtml).join('');
+
+  if(rest.length){
+    const restWrap = document.createElement('div');
+    restWrap.id = 'tracks-more';
+    restWrap.innerHTML = rest.map(cardHtml).join('');
+    restWrap.querySelectorAll('.card').forEach(c => c.classList.add('sweep-card'));
+    box.appendChild(restWrap);
+
+    const moreBtn = document.createElement('div');
+    moreBtn.className = 'btn btn-secondary more-btn';
+    moreBtn.innerText = `MORE (${rest.length})`;
+    moreBtn.onclick = () => {
+      restWrap.querySelectorAll('.sweep-card').forEach((c,i) => {
+        c.style.transitionDelay = `${i * 0.1}s`;
+        requestAnimationFrame(() => c.classList.add('sweep-in'));
+      });
+      moreBtn.remove();
+    };
+    box.appendChild(moreBtn);
+  }
 }
 
 async function loadNews(){
