@@ -157,21 +157,25 @@ async function loadTracks(){
   if(rest.length){
     const restWrap = document.createElement('div');
     restWrap.id = 'tracks-more';
+    restWrap.style.display = 'none';
     restWrap.innerHTML = rest.map(cardHtml).join('');
     restWrap.querySelectorAll('.card').forEach(c => c.classList.add('sweep-card'));
-    box.appendChild(restWrap);
 
     const moreBtn = document.createElement('div');
     moreBtn.className = 'btn btn-secondary more-btn';
     moreBtn.innerText = `MORE (${rest.length})`;
     moreBtn.onclick = () => {
-      restWrap.querySelectorAll('.sweep-card').forEach((c,i) => {
-        c.style.transitionDelay = `${i * 0.1}s`;
-        requestAnimationFrame(() => c.classList.add('sweep-in'));
-      });
+      restWrap.style.display = 'block';
       moreBtn.remove();
+      requestAnimationFrame(() => {
+        restWrap.querySelectorAll('.sweep-card').forEach((c,i) => {
+          c.style.transitionDelay = `${i * 0.1}s`;
+          requestAnimationFrame(() => c.classList.add('sweep-in'));
+        });
+      });
     };
     box.appendChild(moreBtn);
+    box.appendChild(restWrap);
   }
 }
 
